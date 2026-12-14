@@ -1,7 +1,7 @@
 'use client';
 
 import { useRef, useMemo, useState, useEffect } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { Environment, Float, Sparkles } from '@react-three/drei';
 import { useScroll, useTransform, useSpring, motion, MotionValue } from 'framer-motion';
 import * as THREE from 'three';
@@ -27,7 +27,6 @@ const STAGES = [
   },
 ];
 
-// Həqiqi fincanvari (cupped) və yuxarı kənarı geri qatlanmış qızılgül ləçəyi
 function createBotanicalRosePetalGeometry(): THREE.BufferGeometry {
   const geo = new THREE.PlaneGeometry(0.42, 0.5, 22, 24);
   geo.translate(0, 0.25, 0);
@@ -59,7 +58,6 @@ function createBotanicalRosePetalGeometry(): THREE.BufferGeometry {
   return geo;
 }
 
-// Qızılgül yarpağı geometrisi
 function createBotanicalLeafGeometry(): THREE.BufferGeometry {
   const geo = new THREE.PlaneGeometry(0.22, 0.42, 12, 16);
   geo.translate(0, 0.21, 0);
@@ -83,7 +81,6 @@ function createBotanicalLeafGeometry(): THREE.BufferGeometry {
   return geo;
 }
 
-// Prosedural Ləçək Rəng & Damar Teksturası
 function createPetalTexture(baseHex: string, midHex: string, tipHex: string): THREE.CanvasTexture {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
@@ -122,7 +119,6 @@ interface RosePalette {
 }
 
 const ROSE_PALETTES: RosePalette[] = [
-  // 1. İpək Şampan & Ağ (Vendela White)
   {
     base: '#D6C7B2',
     mid: '#F5EFE6',
@@ -130,7 +126,6 @@ const ROSE_PALETTES: RosePalette[] = [
     sheen: '#FFFFFF',
     emissive: '#3F3A34',
   },
-  // 2. Kral Ekvador Qırmızısı (Freedom Red)
   {
     base: '#4C0519',
     mid: '#BE123C',
@@ -138,7 +133,6 @@ const ROSE_PALETTES: RosePalette[] = [
     sheen: '#FECDD3',
     emissive: '#3B0714',
   },
-  // 3. Qızılgül Çəhrayısı (Pink O'Hara)
   {
     base: '#831843',
     mid: '#EC4899',
@@ -146,7 +140,6 @@ const ROSE_PALETTES: RosePalette[] = [
     sheen: '#FDF2F8',
     emissive: '#500724',
   },
-  // 4. İngilis Bağçası Şaftalı-Mərcan (Juliet Rose)
   {
     base: '#9A3412',
     mid: '#F43F5E',
@@ -156,7 +149,6 @@ const ROSE_PALETTES: RosePalette[] = [
   },
 ];
 
-// Öz simmetrik günbəz bucağı ilə müştəriyə doğru baxan 3D Qızılgül
 function RealisticRose({
   position,
   domeTilt,
@@ -272,7 +264,6 @@ function RealisticRose({
           </group>
         ))}
 
-        {/* Zümrüd yaşıl yarpaqlar */}
         {[0, 1.25, 2.5, 3.75, 5.0].map((leafAngle, lIdx) => (
           <group key={lIdx} rotation={[0, leafAngle, 0]} position={[0, -0.032, 0]}>
             <mesh
@@ -297,13 +288,13 @@ function RealisticRose({
   );
 }
 
-// 13 qızılgüldən ibarət kompakt, simmetrik və yığcam buket (1 mərkəz + 6 daxili + 6 xarici)
 function RealisticBouquetScene({
   smoothProgress,
 }: {
   smoothProgress: MotionValue<number>;
 }) {
   const bouquetRef = useRef<THREE.Group>(null);
+  const { viewport } = useThree();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -345,7 +336,6 @@ function RealisticBouquetScene({
       return [rotX, rotY, 0];
     };
 
-    // 1. Mərkəzi baş gül
     items.push({
       id: 0,
       position: [0, 0, 0.28],
@@ -357,7 +347,6 @@ function RealisticBouquetScene({
       appearEnd: 0.16,
     });
 
-    // 2. Daxili halqa (6 simmetrik gül — radius 0.78)
     const innerCount = 6;
     const innerRadius = 0.78;
     for (let i = 0; i < innerCount; i++) {
@@ -378,7 +367,6 @@ function RealisticBouquetScene({
       });
     }
 
-    // 3. Xarici simmetrik halqa (6 gül — daxili halqanın aralarındakı boşluqlara yerləşir, radius 1.44)
     const outerCount = 6;
     const outerRadius = 1.44;
     for (let i = 0; i < outerCount; i++) {
@@ -411,8 +399,9 @@ function RealisticBouquetScene({
     bouquetRef.current.rotation.x = Math.sin(p * Math.PI) * 0.07;
     bouquetRef.current.rotation.y = Math.cos(p * Math.PI) * 0.07;
 
-    // Daha yığcam buket ölçüsü
-    const scale = 0.72 + p * 0.14;
+    // Ekran eninə (viewport.width) görə avtomatik mobil/masaüstü ölçülənmə
+    const responsiveFactor = THREE.MathUtils.clamp(viewport.width / 5.2, 0.54, 1);
+    const scale = (0.72 + p * 0.14) * responsiveFactor;
     bouquetRef.current.scale.setScalar(scale);
   });
 
