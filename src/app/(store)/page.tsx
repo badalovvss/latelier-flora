@@ -1,97 +1,58 @@
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
 import Hero3D from '@/components/store/Hero3D';
+import AtelierStandards3D from '@/components/store/AtelierStandards3D';
 import ScrollAtelierSection from '@/components/store/ScrollAtelierSection';
+import SignatureShowcase3D from '@/components/store/SignatureShowcase3D';
+import BespokeBouquetBuilder from '@/components/store/BespokeBouquetBuilder';
+import MoodConcierge from '@/components/store/MoodConcierge';
 import { ScrollRevealItem } from '@/components/store/ScrollRevealGrid';
 import ProductCard from '@/components/store/ProductCard';
-import { ArrowRight, Clock, Flower2, Gift } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Category, Product } from '@/types/database';
+import { BespokeOptionRow } from '@/types/bespoke';
 
 export const revalidate = 0;
 
 export default async function HomePage() {
   const supabase = await createClient();
 
-  const [{ data: featuredProducts }, { data: categories }] = await Promise.all([
-    supabase
-      .from('products')
-      .select('*, categories(name, slug)')
-      .eq('is_featured', true)
-      .order('created_at', { ascending: true })
-      .limit(4),
-    supabase.from('categories').select('*').order('sort_order', { ascending: true }),
-  ]);
+  const [{ data: allProducts }, { data: categories }, { data: bespokeOptions }] =
+    await Promise.all([
+      supabase
+        .from('products')
+        .select('*, categories(name, slug)')
+        .order('created_at', { ascending: true }),
+      supabase.from('categories').select('*').order('sort_order', { ascending: true }),
+      supabase
+        .from('bespoke_options')
+        .select('*')
+        .order('sort_order', { ascending: true }),
+    ]);
+
+  const typedProducts = (allProducts as Product[]) || [];
+  const featuredProducts = typedProducts.filter((p) => p.is_featured).slice(0, 4);
 
   return (
     <div className="bg-cream text-forest">
-      {/* 1. QARA HƏRƏKƏTLİ VƏ SCROLL-3D HERO */}
+      {/* 1. LUSION REAL-TIME GLSL BUKETLİ HERO */}
       <Hero3D />
 
-      {/* 2. ÜSTÜNLÜKLƏR ZOLAĞI (3D Kaskad Açılış) */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-6">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <ScrollRevealItem index={0}>
-            <div className="h-full p-6 rounded-3xl bg-white border border-border-soft flex items-start gap-4 shadow-2xs hover:shadow-md transition-shadow">
-              <div className="w-11 h-11 rounded-2xl bg-[#0C0C0E] text-[#C6A87C] flex items-center justify-center shrink-0">
-                <Flower2 className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="font-serif text-lg font-semibold text-forest">
-                  Gündəlik Təzə Çiçəklər
-                </h3>
-                <p className="text-xs text-muted mt-1 leading-relaxed">
-                  Buketlər əvvəlcədən yığılıb saxlanılmır — yalnız sizin sifarişinizdən sonra hazırlanır.
-                </p>
-              </div>
-            </div>
-          </ScrollRevealItem>
+      {/* 2. 3D Z-DƏRİNLİKLİ ATELYE STANDARTLARI */}
+      <AtelierStandards3D />
 
-          <ScrollRevealItem index={1}>
-            <div className="h-full p-6 rounded-3xl bg-white border border-border-soft flex items-start gap-4 shadow-2xs hover:shadow-md transition-shadow">
-              <div className="w-11 h-11 rounded-2xl bg-[#0C0C0E] text-[#C6A87C] flex items-center justify-center shrink-0">
-                <Clock className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="font-serif text-lg font-semibold text-forest">
-                  Dəqiq Saat Aralığı
-                </h3>
-                <p className="text-xs text-muted mt-1 leading-relaxed">
-                  Sürprizinizin tam vaxtında çatması üçün istədiyiniz tarix və saat aralığını seçin.
-                </p>
-              </div>
-            </div>
-          </ScrollRevealItem>
-
-          <ScrollRevealItem index={2}>
-            <div className="h-full p-6 rounded-3xl bg-white border border-border-soft flex items-start gap-4 shadow-2xs hover:shadow-md transition-shadow">
-              <div className="w-11 h-11 rounded-2xl bg-[#0C0C0E] text-[#C6A87C] flex items-center justify-center shrink-0">
-                <Gift className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="font-serif text-lg font-semibold text-forest">
-                  Anonim Göndəriş İmkanı
-                </h3>
-                <p className="text-xs text-muted mt-1 leading-relaxed">
-                  İstəyinizə uyğun olaraq adınızı gizli saxlayır, yalnız kartdakı sözlərinizi çatdırırıq.
-                </p>
-              </div>
-            </div>
-          </ScrollRevealItem>
-        </div>
-      </section>
-
-      {/* 3. SCROLL-LINKED 3D ATELYE VİTRİNİ */}
+      {/* 3. SCROLL-LINKED İPƏK-ŞÜŞƏ BOTANİK KOMPOZİSİYA */}
       <ScrollAtelierSection />
 
       {/* 4. KATEQORİYA KEÇİDLƏRİ */}
       {categories && categories.length > 0 && (
-        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-8">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
             <div>
-              <span className="text-xs uppercase tracking-[0.22em] text-[#9A7B4F] font-semibold">
+              <span className="text-xs uppercase tracking-[0.22em] text-muted font-semibold">
                 Bölmələr
               </span>
-              <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-forest mt-1">
+              <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-ink mt-1">
                 Kateqoriyalar üzrə seçin
               </h2>
             </div>
@@ -102,12 +63,12 @@ export default async function HomePage() {
               <ScrollRevealItem key={cat.id} index={idx}>
                 <Link
                   href={`/catalog?category=${cat.slug}`}
-                  className="group p-6 rounded-3xl bg-white hover:bg-[#0C0C0E] border border-border-soft transition-all duration-300 flex items-center justify-between shadow-2xs hover:shadow-xl"
+                  className="group p-6 rounded-3xl bg-white hover:bg-[#09090B] border border-border-soft transition-all duration-300 flex items-center justify-between shadow-2xs hover:shadow-xl active:scale-95"
                 >
-                  <span className="font-serif text-xl font-semibold text-forest group-hover:text-[#F7F5F0] transition-colors">
+                  <span className="font-serif text-lg sm:text-xl font-semibold text-ink group-hover:text-white transition-colors">
                     {cat.name}
                   </span>
-                  <span className="w-9 h-9 rounded-full bg-cream-dark group-hover:bg-white/10 text-forest group-hover:text-[#C6A87C] flex items-center justify-center transition-colors">
+                  <span className="w-9 h-9 rounded-full bg-cream-dark group-hover:bg-white/10 text-ink group-hover:text-white flex items-center justify-center transition-colors">
                     <ArrowRight className="w-4 h-4" />
                   </span>
                 </Link>
@@ -118,20 +79,20 @@ export default async function HomePage() {
       )}
 
       {/* 5. SEÇİLMİŞ 3D PARALLAX BUKET KARTLARI */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
         <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
           <div>
-            <span className="text-xs uppercase tracking-[0.22em] text-[#9A7B4F] font-semibold">
+            <span className="text-xs uppercase tracking-[0.22em] text-muted font-semibold">
               Atelye Seçimi
             </span>
-            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-forest mt-1">
+            <h2 className="font-serif text-3xl sm:text-4xl font-semibold text-ink mt-1">
               Ən çox sevilən kompozisiyalar
             </h2>
           </div>
 
           <Link
             href="/catalog"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-forest hover:text-[#9A7B4F] transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-ink hover:text-[#52525B] transition-colors active:scale-95"
           >
             <span>Bütün kataloqa bax</span>
             <ArrowRight className="w-4 h-4" />
@@ -139,13 +100,26 @@ export default async function HomePage() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-7">
-          {(featuredProducts as Product[])?.map((product, idx) => (
+          {featuredProducts.map((product, idx) => (
             <ScrollRevealItem key={product.id} index={idx}>
               <ProductCard product={product} />
             </ScrollRevealItem>
           ))}
         </div>
       </section>
+
+      {/* 6. STICKY 3D HORIZONTAL LOOKBOOK SƏHNƏSİ */}
+      <SignatureShowcase3D />
+
+      {/* 7. STOKDAKI BÜTÜN GÜLLƏRLƏ İŞLƏYƏN «ÖZ BUKETİNİ YARAT» ATELYESİ */}
+      <BespokeBouquetBuilder
+        baseProductId={featuredProducts[0]?.id}
+        products={typedProducts}
+        bespokeOptions={(bespokeOptions as BespokeOptionRow[]) || []}
+      />
+
+      {/* 8. İNTERAKTİV ƏHVAL & HƏDİYYƏ KONSERJİ */}
+      <MoodConcierge />
     </div>
   );
 }

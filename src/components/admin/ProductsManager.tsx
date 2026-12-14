@@ -5,6 +5,7 @@ import Image from 'next/image';
 import { createClient } from '@/lib/supabase/client';
 import { Bouquet3DConfig, Category, Product, SizeOption } from '@/types/database';
 import { formatPrice } from '@/lib/utils';
+import ImageUploader from '@/components/admin/ImageUploader';
 import {
   Plus,
   Pencil,
@@ -15,7 +16,6 @@ import {
   X,
   Search,
   Sparkles,
-  ImageIcon,
   Rotate3d,
 } from 'lucide-react';
 
@@ -101,7 +101,7 @@ export default function ProductsManager({
   const [title, setTitle] = useState('');
   const [categoryId, setCategoryId] = useState<string>(categories[0]?.id || '');
   const [basePrice, setBasePrice] = useState<string>('95');
-  const [imageUrl, setImageUrl] = useState(DEMO_IMAGES[0].url);
+  const [imageUrl, setImageUrl] = useState('');
   const [model3dUrl, setModel3dUrl] = useState<string>('');
   const [uploading3d, setUploading3d] = useState<boolean>(false);
   const [config3d, setConfig3d] = useState<Bouquet3DConfig>(DEFAULT_3D_CONFIG);
@@ -218,7 +218,7 @@ export default function ProductsManager({
     setTitle('');
     setCategoryId(categories[0]?.id || '');
     setBasePrice('95');
-    setImageUrl(DEMO_IMAGES[0].url);
+    setImageUrl('');
     setModel3dUrl('');
     setConfig3d(DEFAULT_3D_CONFIG);
     setDescription('');
@@ -253,7 +253,7 @@ export default function ProductsManager({
 
     const parsedPrice = Number(basePrice);
     if (!title.trim() || isNaN(parsedPrice) || parsedPrice <= 0 || !imageUrl.trim()) {
-      setFormError('Zəhmət olmasa ad, düzgün qiymət və şəkil linkini daxil edin.');
+      setFormError('Zəhmət olmasa məhsul adını, düzgün qiyməti və fotoşəklini yükləyin.');
       return;
     }
 
@@ -566,23 +566,18 @@ export default function ProductsManager({
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-medium text-forest mb-1">
-                  Fotoşəkil URL *
-                </label>
-                <div className="relative">
-                  <ImageIcon className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="url"
-                    required
-                    value={imageUrl}
-                    onChange={(e) => setImageUrl(e.target.value)}
-                    placeholder="https://..."
-                    className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-cream border border-border-soft text-sm focus:outline-none focus:border-forest"
-                  />
-                </div>
-                <div className="flex flex-wrap items-center gap-2 mt-2">
-                  <span className="text-[11px] text-muted">Hazır foto:</span>
+              {/* REAL ŞƏKİL YÜKLƏMƏ (DRAG & DROP + AVTOMATİK WEBP) */}
+              <div className="space-y-2">
+                <ImageUploader
+                  label="Məhsulun Real Fotoşəkli *"
+                  folder="products"
+                  aspectClass="h-48"
+                  value={imageUrl}
+                  onChange={setImageUrl}
+                />
+
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <span className="text-[11px] text-muted">Sürətli nümunə:</span>
                   {DEMO_IMAGES.map((img) => (
                     <button
                       key={img.label}
@@ -657,7 +652,7 @@ export default function ProductsManager({
                           <option value="roses">Ekvador Qızılgülü</option>
                           <option value="peonies">Pion (Şakayık)</option>
                           <option value="tulips">Holland Laləsi</option>
-                          <option value="mixed">Qızılgül & Pion Qarışıq</option>
+                          <option value="mixed">Qızılgül &amp; Pion Qarışıq</option>
                         </select>
                       </div>
                     </div>

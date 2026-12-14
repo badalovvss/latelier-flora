@@ -1,51 +1,144 @@
 @import "tailwindcss";
 
 @theme {
-  --color-cream: #FAF9F6;
-  --color-cream-dark: #F2EFE9;
-  --color-forest: #141414;
-  --color-forest-light: #2A2A2E;
-  --color-terracotta: #141414;
-  --color-terracotta-hover: #2C2C30;
-  --color-gold: #C6A87C;
-  --color-ink: #141414;
-  --color-muted: #6E6A63;
-  --color-border-soft: #E6E2DA;
+  /* Səth və Fon Rəngləri (Kristal Ağ və Açıq Memarlıq Bozu) */
+  --color-cream: #F4F4F5;
+  --color-cream-dark: #E4E4E7;
 
+  /* Əsas Tünd Kontrast və Düymə Rəngləri */
+  --color-forest: #09090B;
+  --color-forest-light: #27272A;
+
+  /* Əsas Düymələr (CTA) */
+  --color-terracotta: #09090B;
+  --color-terracotta-hover: #27272A;
+
+  /* Gümüşü-Boz Vurğu və Mətn Tonları */
+  --color-gold: #A1A1AA;
+  --color-ink: #09090B;
+  --color-muted: #71717A;
+  --color-border-soft: #E4E4E7;
+
+  /* Şriftlər */
   --font-serif: var(--font-cormorant), Georgia, serif;
   --font-sans: var(--font-jakarta), system-ui, sans-serif;
 }
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #09090B;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   body {
-    background-color: #FAF9F6;
-    color: #141414;
+    background-color: #F4F4F5;
+    color: #09090B;
+    font-feature-settings: "kern" 1, "liga" 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: #09090B;
+    color: #FFFFFF;
+  }
+
+  /* Saytdakı BÜTÜN düymələr üçün vahid smooth keçid və basılma fizikası */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]) {
+    transition:
+      transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+      background-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.22s ease;
+    will-change: transform;
+  }
+
+  button:not(:disabled):active,
+  [role="button"]:not([aria-disabled="true"]):active {
+    transform: scale(0.955);
   }
 }
 
-/* Lüks Düymə Effekti */
+/* Lüks Düymə Effekti: Gümüşü İşıq Keçidi + Basılma Reaksiyası */
 .btn-luxury {
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background-color 0.25s ease;
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s ease,
+    border-color 0.25s ease;
+  will-change: transform;
 }
 
-.btn-luxury:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 14px 30px -8px rgba(0, 0, 0, 0.28);
+.btn-luxury::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 25%,
+    rgba(255, 255, 255, 0.18) 50%,
+    transparent 75%
+  );
+  transform: translateX(-100%);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
 }
 
-/* Yalnız Hero Arxa Fonu Üçün Hamar İşıq Axını */
+@media (hover: hover) and (pointer: fine) {
+  .btn-luxury:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 32px -10px rgba(9, 9, 11, 0.36);
+  }
+
+  .btn-luxury:hover::after {
+    transform: translateX(100%);
+  }
+}
+
+.btn-luxury:active {
+  transform: scale(0.955) translateY(0);
+  box-shadow: 0 6px 16px -6px rgba(9, 9, 11, 0.28);
+}
+
+/* Minimalist Boz Scrollbar */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F4F4F5;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #A1A1AA;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #09090B;
+}
+
+/* Tünd Arxa Plan Kartları Üçün Dinamik Qara-Boz İşıq Axını */
 @keyframes darkAuroraShift {
   0% {
-    transform: translate3d(-5%, -4%, 0) scale(1);
+    transform: translate3d(-4%, -3%, 0) scale(1);
   }
   50% {
-    transform: translate3d(5%, 4%, 0) scale(1.08);
+    transform: translate3d(4%, 3%, 0) scale(1.08);
   }
   100% {
-    transform: translate3d(-5%, -4%, 0) scale(1);
+    transform: translate3d(-4%, -3%, 0) scale(1);
   }
 }
 
 .animate-dark-aurora {
-  animation: darkAuroraShift 16s ease-in-out infinite;
+  animation: darkAuroraShift 15s ease-in-out infinite;
 }

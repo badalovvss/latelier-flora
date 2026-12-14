@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import WaxSealStudio from '@/components/store/WaxSealStudio';
 import { useCartStore } from '@/store/useCartStore';
 import { createClient } from '@/lib/supabase/client';
 import { formatPrice, generateOrderCode } from '@/lib/utils';
@@ -15,11 +16,9 @@ import {
   MapPin,
   User,
   Phone,
-  Sparkles,
   CheckCircle2,
   ArrowRight,
   Lock,
-  EyeOff,
   ShoppingBag,
 } from 'lucide-react';
 
@@ -384,59 +383,15 @@ export default function CheckoutPage() {
             </div>
           </div>
 
-          {/* 2. Təbrik Kartı və Canlı Önizləmə */}
-          <div className="bg-white p-6 sm:p-8 rounded-3xl border border-border-soft shadow-xs space-y-5">
-            <div className="flex items-center justify-between">
-              <h2 className="font-serif text-2xl font-semibold text-forest">
-                2. Özəl Təbrik Kartı (Pulsuz)
-              </h2>
-              <Sparkles className="w-5 h-5 text-gold" />
-            </div>
-
-            <div>
-              <textarea
-                rows={3}
-                maxLength={220}
-                value={cardMessage}
-                onChange={(e) => setCardMessage(e.target.value)}
-                placeholder="Kartın üzərinə yazılacaq ürək sözlərinizi buraya qeyd edin..."
-                className="w-full p-4 rounded-2xl bg-cream border border-border-soft text-sm focus:outline-none focus:border-forest"
-              />
-              <div className="flex items-center justify-between mt-2">
-                <label className="inline-flex items-center gap-2 text-xs text-forest cursor-pointer select-none">
-                  <input
-                    type="checkbox"
-                    checked={isAnonymous}
-                    onChange={(e) => setIsAnonymous(e.target.checked)}
-                    className="rounded border-border-soft text-forest focus:ring-forest"
-                  />
-                  <EyeOff className="w-3.5 h-3.5 text-terracotta" />
-                  <span>Göndərənin adı gizli qalsın (Anonim)</span>
-                </label>
-                <span className="text-[11px] text-muted">{cardMessage.length}/220</span>
-              </div>
-            </div>
-
-            {/* Canlı Açıqca Önizləməsi */}
-            <div className="p-6 rounded-2xl bg-cream-dark/70 border border-gold/40 relative overflow-hidden">
-              <span className="text-[10px] uppercase tracking-[0.25em] text-muted block mb-3">
-                Açıqca Önizləməsi
-              </span>
-              <p className="font-serif italic text-xl text-forest min-h-[56px] leading-relaxed">
-                {cardMessage.trim()
-                  ? `“${cardMessage.trim()}”`
-                  : '“Sənin üçün ən zərif çiçəklərlə...”'}
-              </p>
-              <div className="mt-4 pt-3 border-t border-border-soft flex items-center justify-between text-xs text-muted">
-                <span>L&apos;Atelier Flora</span>
-                <span className="font-medium text-forest">
-                  {isAnonymous
-                    ? 'Gizli pərəstişkarınızdan'
-                    : customerName.trim() || 'Sizin adınız'}
-                </span>
-              </div>
-            </div>
-          </div>
+          {/* 2. Canlı Mum Möhürlü Təbrik Məktubu Studiyası */}
+          <WaxSealStudio
+            onChange={(formattedNote, payload) => {
+              setCardMessage(formattedNote);
+              if (payload) {
+                setIsAnonymous(payload.isAnonymous);
+              }
+            }}
+          />
 
           {/* 3. Ödəniş Üsulu */}
           <div className="bg-white p-6 sm:p-8 rounded-3xl border border-border-soft shadow-xs space-y-5">
