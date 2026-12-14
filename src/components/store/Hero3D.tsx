@@ -47,10 +47,15 @@ export default function Hero3D() {
       style={{ perspective: 1400 }}
       className="relative w-full overflow-hidden bg-[#09090B] border-b border-white/10"
     >
-      {/* Arxa Fon: Dinamik İşıq Haləsi + Tam Boylu İri 3D Obsidian Buket */}
+      {/* Arxa Fon: Dinamik İşıq Haləsi + Telefona Uyğun Kiçilən 3D Obsidian Buket Holoqramı */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
-        <div className="animate-dark-aurora absolute -top-36 -left-36 w-[360px] sm:w-[620px] h-[360px] sm:h-[620px] rounded-full bg-gradient-to-tr from-[#27272A]/70 via-[#3F3F46]/30 to-transparent blur-3xl opacity-85" />
-        <LusionSculpture3D />
+        <div className="animate-dark-aurora absolute -top-36 -left-36 w-[300px] sm:w-[620px] h-[300px] sm:h-[620px] rounded-full bg-gradient-to-tr from-[#27272A]/70 via-[#3F3F46]/30 to-transparent blur-3xl opacity-85" />
+
+        {/* Telefonda (mobile) holoqram 56% ölçüsünə düşür və yuxarı mərkəzə səliqəli oturur */}
+        <div className="absolute inset-x-0 top-0 h-[56%] sm:h-full origin-top scale-[0.56] sm:scale-100 transition-transform duration-300">
+          <LusionSculpture3D />
+        </div>
+
         <div className="absolute inset-0 bg-gradient-to-r from-[#09090B]/65 via-[#09090B]/20 to-transparent" />
       </div>
 
